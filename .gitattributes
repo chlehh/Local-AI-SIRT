@@ -1,0 +1,5 @@
+# Compter le code Python, y compris les scripts de benchmark.
+*.py linguist-language=Python linguist-detectable=true
+
+# Ce rapport est produit par Bandit.
+calculatrice/rapport-bandit.html linguist-generated=true

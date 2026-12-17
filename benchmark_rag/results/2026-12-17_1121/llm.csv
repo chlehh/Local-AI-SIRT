@@ -1,0 +1,5 @@
+modele,memoire_go,ttft_s,total_s,tokens_par_s,mots_cles,refus_hors_sujet,faux_refus
+llama3.1:8b,6.2,9.92,13.18,13.46,0.92,1,0
+mistral:7b-instruct,5.7,11.92,19.21,13.65,0.95,1,0.07
+qwen3.5:4b,3.4,9.73,16.48,15.94,1.0,1,0
+phi3:mini,5.6,7.44,14.88,19.82,0.87,1,0.07

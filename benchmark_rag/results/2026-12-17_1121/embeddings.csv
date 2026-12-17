@@ -1,0 +1,6 @@
+modele,dimension,indexation_s,hit@1,hit@4,MRR,embedding_ms,reranking_ms
+bge-m3,1024,85.8,0.9,0.97,0.93,124.05,0
+bge-m3 + mmarco-mMiniLMv2-L12-H384-v1,1024,85.8,0.93,1,0.96,124.05,593.79
+bge-m3 + bge-reranker-v2-m3,1024,85.8,0.97,1,0.98,124.05,2348.91
+nomic-embed-text,768,156.3,0.8,0.83,0.81,45.03,0
+mxbai-embed-large,1024,78.0,0.67,0.87,0.76,51.84,0

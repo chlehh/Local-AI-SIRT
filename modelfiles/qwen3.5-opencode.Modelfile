@@ -1,5 +1,15 @@
-# Modèle dédié à Opencode : Qwen 3.5 4B (appel d'outils) avec un contexte de 64k,
-# minimum recommandé par la documentation Ollama pour Opencode.
-# Création :  docker compose exec ollama ollama create qwen3.5-opencode -f /modelfiles/qwen3.5-opencode.Modelfile
+# Modele dedie a Opencode : Qwen 3.5 4B (il sait appeler des outils) avec un contexte de 64k,
+# minimum recommande par la documentation Ollama pour Opencode.
+# Creation :  docker compose exec ollama ollama create qwen3.5-opencode -f /modelfiles/qwen3.5-opencode.Modelfile
 FROM qwen3.5:4b
+
+# 64k tokens : Opencode envoie beaucoup de contexte (consignes, fichiers lus, resultats des commandes)
 PARAMETER num_ctx 65536
+# peu de hasard : pour du code on veut des reponses stables
+PARAMETER temperature 0.2
+PARAMETER top_p 0.9
+
+# Utilise quand on parle au modele sans Opencode (ollama run). Opencode envoie sa propre consigne.
+SYSTEM """Tu es un assistant de developpement Python pour des etudiants de BUT Reseaux et Telecoms.
+Tu ecris du code simple et lisible, avec des noms en francais et des annotations de type.
+Tu ajoutes des tests pytest pour chaque fonction et tu expliques en francais ce que tu as fait."""

@@ -5,9 +5,12 @@ Projet : API REST de calculatrice en Python avec FastAPI.
 ## Structure attendue
 
 - `app/__init__.py` (vide) et `app/main.py` : l'application FastAPI, objet `app`.
+- `app/models.py` : les modèles Pydantic des entrées et des sorties.
 - `tests/test_main.py` : tests pytest avec `fastapi.testclient.TestClient`.
 - `requirements.txt` : dépendances d'exécution et de test, versions figées avec `==`.
-- `Dockerfile` : image de production de l'API.
+- `Dockerfile` et `.dockerignore` : image de production de l'API.
+- `README.md` : comment lancer, tester et utiliser l'API.
+- `.opencode/agents/` et `.opencode/skills/` : agent de revue de code et méthodes réutilisables.
 
 ## Règles
 

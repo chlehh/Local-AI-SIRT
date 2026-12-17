@@ -1,0 +1,12 @@
+[
+  {"question": "Comment se connecter au Wi-Fi de l'université ?", "relance": "Et sur Android ?",
+   "source_attendue": "01_wifi_uha.md"},
+  {"question": "Comment installer le VPN de l'université ?", "relance": "Et sur un smartphone ?",
+   "source_attendue": "02_vpn.md"},
+  {"question": "Comment configurer ma messagerie dans Thunderbird ?", "relance": "Et sur mon téléphone ?",
+   "source_attendue": "06_messagerie_client_mail.md"},
+  {"question": "Comment imprimer un document confidentiel ?", "relance": "Et pour le récupérer ?",
+   "source_attendue": "09_imprimer_confidentiellement.md"},
+  {"question": "Comment changer mon mot de passe UHA ?", "relance": "Et mon adresse mail ?",
+   "source_attendue": "04_changer_adresse_ou_mot_de_passe.md"}
+]

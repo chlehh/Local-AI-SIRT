@@ -1,0 +1,22 @@
+ Voici une fonction Python nommée `est_palindrome` qui ignore la casse, les espaces et la ponctuation. Elle vérifie si un mot est un palindrome.
+
+```python
+def est_palindrome(texte):
+    """
+    Vérifie si un mot est un palindrome en ignorant la casse, les espaces et la ponctuation.
+
+    Paramètres:
+    texte (str): Le mot à vérifier.
+
+    Retourne:
+    bool: True si le mot est un palindrome, False sinon.
+    """
+    texte = ''.join(c.lower() for c in texte if c.isalnum())
+    return texte == texte[::-1]
+
+# Exemple d'utilisation
+print(est_palindrome("A man, a plan, a canal: Panama"))  # True
+print(est_palindrome("Hello, world!"))  # False
+```
+
+Dans cet exemple, la fonction `est_palindrome` utilise les fonctions `isal

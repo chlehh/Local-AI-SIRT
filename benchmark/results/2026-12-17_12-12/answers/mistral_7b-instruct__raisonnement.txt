@@ -1,0 +1,7 @@
+ Pour trouver l'heure à laquelle les deux trains se croisent, il faut calculer leur position à chaque instant et trouver le moment où ils se rencontrent sur la même ligne.
+
+1. Le premier train part de Mulhouse à 8 h 15 et roule à 120 km/h. Il parcourt donc 120 km en 1 h 30 (car 110 km/120 km/h = 1 h 30). Ainsi, il arrive à Strasbourg à 9 h 45 (car 8 h 15 + 1 h 30).
+
+2. Le second train part de Strasbourg à 8 h 45 et roule vers Mulhouse à 100 km/h. Il parcourt donc 110 km en 1 h 35 (car 110 km/100 km/h = 1 h 35). Ainsi, il arrive à Mulhouse à 10 h 20 (car 8 h 45 + 1 h 35).
+
+3. Les deux trains

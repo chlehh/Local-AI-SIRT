@@ -1,0 +1,43 @@
+```python
+
+import re
+
+
+def est_palindrome(texte):
+
+    """
+
+    Determine if the given text is a palindrome, ignoring case, spaces, and punctuation.
+
+
+    Arner:
+
+    - Conversion de tout le texte en minuscules pour uniformité.
+
+    - Suppression de tous les espaces et signes de ponctuation.
+
+    - Comparison des chaînes résultantes pour déterminer si elles sont des palindromes.
+
+
+    Parameters:
+
+    texte (str): La chaîne de caractères à analyser.
+
+
+    Returns:
+
+    bool: True si le texte est un palindrome, False sinon.
+
+
+    Examples:
+
+    >>> est_palindrome("Ton gaz est gaz.")
+    True
+
+    >>> est_palindrome("Aujourd'hui, c'est merveilleux.")
+    False
+
+    """
+
+    texte_modifie = re.sub(r'[\W_]', '', texte.lower())
+

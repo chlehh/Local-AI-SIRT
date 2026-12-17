@@ -1,0 +1,10 @@
+Pour résoudre ce problème, nous devons calculer le temps nécessaire à chaque train pour parcourir la distance qui les sépare, puis déterminer à quelle heure ils se rencontrent.
+
+
+Le premier train part de Mulhouse à 8 h 15 et se déplace vers Strasbourg à une vitesse de 120 km/h. La distance entre Mulhouse et Strasbourg est de 110 km. Le temps nécessaire au premier train pour parcourir cette distance est calculé par la formule du temps : temps = distance / vitesse. Ainsi, pour le premier train, le temps est de 110 km / 120 km/h = 0,9167 heures, soit environ 55 minutes.
+
+
+Le premier train atteindra Strasbourg à 8 h 15 + 55 minutes = 9 h 10.
+
+
+Le deuxième train part de Strasbourg à 8 h 45 et se déplace vers Mulhouse à une vitesse de 100 km/h. Comme le premier train atteint Strasbourg à

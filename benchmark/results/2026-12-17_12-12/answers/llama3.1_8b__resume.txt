@@ -1,0 +1,7 @@
+Voici les cinq points clés du texte :
+
+1. La virtualisation permet d'exécuter plusieurs systèmes d'exploitation isolés sur une même machine physique.
+2. Les machines virtuelles disposent de leur propre noyau et sont plus isolées que les conteneurs, ce qui facilite les sauvegardes et la migration.
+3. Les conteneurs partagent le noyau de l'hôte et sont plus légers, mais moins isolés que les machines virtuelles.
+4. Les deux technologies se combinent souvent pour fournir un environnement isolé et reproductible.
+5. L'accès au GPU est déterminant pour l'inférence de modèles de langage, et les conteneurs utilisent le NVIDIA Container Toolkit pour y accéder.

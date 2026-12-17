@@ -1,0 +1,5 @@
+1. La virtualisation permet d'exécuter plusieurs systèmes d'exploitation sur une même machine physique, avec chaque machine virtuelle ayant son propre noyau.
+2. Les hyperviseurs comme KVM, utilisé par Proxmox VE, répartissent les ressources matérielles entre les machines virtuelles, ce qui facilite l'isolation, les sauvegardes et la migration.
+3. Les conteneurs, comme ceux gérés par Docker, partagent le noyau de l'hôte et sont plus légers en termes de temps de démarrage et de consommation de ressources.
+4. Les deux technologies sont souvent combinées : les machines virtuelles fournissent un environnement isolé, tandis que les conteneurs déploient les services applicatifs.
+5. Pour l'inférence de modèles de langage, l'accès au GPU est crucial, et il passe par le passthrough PCI au niveau de l'hyperviseur et le NVIDIA Container Toolkit au niveau des conteneurs. Sans GPU, l'inférence repose uniqu

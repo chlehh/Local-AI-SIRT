@@ -1,0 +1,9 @@
+ 1. Virtualization allows multiple isolated operating systems to run on a single physical machine, with a hypervisor like KVM (used by Proxmox VE) managing resources such as CPU, memory, storage, and network.
+
+2. Each virtual machine has its own kernel and behaves like an independent server, enhancing isolation and facilitating backup, snapshot, and migration processes.
+
+3. Containers, such as those managed by Docker, take a lighter approach by sharing the host's kernel and carrying only the application and its dependencies. They start faster and consume less memory, but isolation is less robust than with a virtual machine.
+
+4. In practice, both technologies are often combined: a virtual machine provides an isolated and reproducible environment, while containers deploy application services.
+
+5. For machine learning model inference, GPU access is crucial. It involves PCI passthrough at the hypervisor level, followed by the NVIDIA Container Toolkit at the container level. Without a GPU, inference relies entirely on the CPU and RAM, limiting the size of usable models and the generation rate.

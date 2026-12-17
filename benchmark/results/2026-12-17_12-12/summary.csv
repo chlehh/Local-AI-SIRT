@@ -1,0 +1,4 @@
+model,cold_load_s,ttft_median_s,gen_tps_median,prompt_tps_median,total_median_s,model_mem_gb,vram_gb,gpu_share_pct,container_mem_max_gb,cpu_avg_pct,cpu_max_pct,container_cpu_max_cores,gpu_util_max_pct,runs_ok,runs_error
+llama3.1:8b,5.14,0.91,14.25,54.95,17.9,5.19,0.0,0,5.58,99.1,100.0,16.11,,12,0
+mistral:7b-instruct,4.3,0.39,15.09,60.4,17.19,4.69,0.0,0,5.01,99.5,100.0,16.05,,12,0
+phi3:mini,2.54,0.27,26.42,109.55,10.16,3.59,0.0,0,4.28,98.4,100.0,16.03,,12,0

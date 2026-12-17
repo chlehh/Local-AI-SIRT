@@ -1,0 +1,26 @@
+Voici la fonction `est_palindrome` en Python :
+```python
+import re
+
+def est_palindrome(texte):
+    """
+    Vérifie si un texte est un palindrome, en ignorant la casse, les espaces et la ponctuation.
+
+    Args:
+        texte (str): Le texte à vérifier.
+
+    Returns:
+        bool: True si le texte est un palindrome, False sinon.
+    """
+    # Nettoyer le texte en ignorant la casse, les espaces et la ponctuation
+    texte_nettoyé = re.sub(r'[^\w]', '', texte).lower()
+    
+    # Vérifier si le texte est un palindrome
+    return texte_nettoyé == texte_nettoyé[::-1]
+```
+Voici deux exemples d'utilisation de la fonction :
+```python
+print(est_palindrome("A man, a plan, a canal: Panama"))  # True
+print(est_palindrome("Bonjour, monde !"))  # False
+```
+La fonction utilise la bibliothèque `re` pour nettoyer le texte en ignorant les caractères non alphanumériques (comme les espaces et la ponctuation) et en convertissant le texte en minuscules

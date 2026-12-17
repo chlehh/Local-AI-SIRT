@@ -1,0 +1,13 @@
+model,prompt_id,prompt_tokens,ttft_median_s,gen_tps_median,output_tokens_median,total_median_s
+llama3.1:8b,court,22,0.46,14.78,132,9.42
+llama3.1:8b,code,49,0.92,14.28,256,18.85
+llama3.1:8b,resume,368,0.23,14.13,171,12.56
+llama3.1:8b,raisonnement,82,1.44,14.21,256,19.58
+mistral:7b-instruct,court,17,0.37,15.11,108,7.5
+mistral:7b-instruct,code,49,0.86,15.22,256,17.67
+mistral:7b-instruct,resume,403,0.16,14.78,237,16.56
+mistral:7b-instruct,raisonnement,89,0.15,14.82,256,17.44
+phi3:mini,court,23,0.27,27.97,89,3.46
+phi3:mini,code,53,0.55,26.5,256,10.2
+phi3:mini,resume,395,0.09,24.28,256,10.77
+phi3:mini,raisonnement,93,0.14,26.21,256,9.91

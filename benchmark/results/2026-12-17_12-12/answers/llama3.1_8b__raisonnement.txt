@@ -1,0 +1,10 @@
+## Étape 1 : Calculer la distance parcourue par le premier train en 45 minutes
+Le premier train part à 8h15 et roule à 120 km/h. Nous devons calculer la distance parcourue en 45 minutes. Tout d’abord, nous convertissons 45 minutes en heures : 45 minutes = 45/60 = 0,75 heures. Ensuite, nous calculons la distance parcourue : distance = vitesse * temps = 120 km/h * 0,75 h = 90 km.
+
+## Étape 2 : Calculer la distance restante entre les deux trains
+Le premier train a parcouru 90 km, il reste donc 110 km - 90 km = 20 km entre les deux trains.
+
+## Étape 3 : Calculer le temps mis par le deuxième train pour parcourir la distance restante
+Le deuxième train roule à 100 km/h. Nous devons calculer le temps mis pour parcourir les 20 km restants : temps = distance / vitesse = 20 km / 100 km/h = 0,2 h.
+
+## Étape 4 : Convertir le temps en

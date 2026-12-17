@@ -1,0 +1,1 @@
+La virtualisation est une technique informatique qui permet d'exécuter plusieurs systèmes d'exploitation sur un seul matériel physique. Elle permet d'isoler les applications et d'améliorer l'efficacité des ressources. La virtualisation est utilisée pour optimiser l'utilisation des serveurs et pour faciliter la migration des applications entre différents environnements.

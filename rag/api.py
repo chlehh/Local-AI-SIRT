@@ -6,6 +6,9 @@
 #   POST /ask                  -> {"question": "..."} renvoie la reponse, les sources et des mesures
 #   GET  /v1/models            -> liste des modeles, au format OpenAI (pour Open WebUI)
 #   POST /v1/chat/completions  -> meme chose que /ask mais au format OpenAI (pour Open WebUI)
+#
+# Etapes d'une question : vecteur (bge-m3) -> 12 candidats dans ChromaDB -> re-ranking
+# (on garde les 4 meilleurs) -> reponse du LLM avec les 2 derniers echanges de la conversation.
 
 import json
 import os
@@ -17,12 +20,16 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 import ingest  # on reutilise la vectorisation et la connexion a ChromaDB
+import reranking
 
 OLLAMA_URL = ingest.OLLAMA_URL
-LLM_MODEL = os.getenv("LLM_MODEL", "llama3.1:8b")
+LLM_MODEL = os.getenv("LLM_MODEL", "llama3.1-sirt")
+RERANK = os.getenv("RERANK", "1") == "1"  # RERANK=0 pour revenir a la recherche simple
 TOP_K = 4  # nombre de morceaux donnes au LLM
+HISTORIQUE = 4  # messages d'avant donnes au LLM (= 2 questions + 2 reponses)
 
-# Consigne donnee au LLM : il doit repondre seulement avec la doc
+# Consigne donnee au LLM : il doit repondre seulement avec la doc.
+# Pour llama3.1-sirt elle est deja dans le Modelfile (modelfiles/llama3.1-sirt.Modelfile).
 CONSIGNE = (
     "Tu es l'assistant du SIRT (service informatique de l'IUT de Colmar). "
     "Réponds en français UNIQUEMENT à partir des extraits fournis. "
@@ -35,50 +42,97 @@ CONSIGNE = (
 
 # Modeles affiches dans Open WebUI -> modele Ollama vraiment utilise
 MODELES_RAG = {
-    "rag-sirt-llama3.1": "llama3.1:8b",
+    "rag-sirt-llama3.1": "llama3.1-sirt",  # llama3.1:8b + notre Modelfile
     "rag-sirt-mistral": "mistral:7b-instruct",
     "rag-sirt-qwen3.5": "qwen3.5:4b",
 }
+MODELES_AVEC_CONSIGNE = ("llama3.1-sirt",)  # la consigne est dans leur Modelfile
 
 app = FastAPI(title="Chatbot RAG SIRT")
 
 
-def repondre(question, modele=LLM_MODEL):
-    """Le coeur du RAG : question -> vecteur -> recherche dans ChromaDB -> reponse du LLM."""
-    debut = time.time()
+def texte_de(contenu):
+    """Open WebUI envoie parfois le message sous forme de liste de morceaux de texte."""
+    if isinstance(contenu, list):
+        return " ".join(p.get("text", "") for p in contenu if isinstance(p, dict))
+    return contenu or ""
 
-    # 1) on transforme la question en vecteur
-    vecteur = ingest.vectoriser(question)[0]
+
+def nettoyer_reponse(texte):
+    """Enleve les sources et les mesures qu'on ajoute sous nos reponses (inutile pour le LLM)."""
+    return texte.split("\n\n**Sources :**")[0].split("\n<sub>")[0].strip()
+
+
+def texte_a_chercher(question, historique):
+    """Une question tres courte ("Et sur Android ?") est souvent une relance :
+    on la cherche avec la question d'avant pour garder le sujet."""
+    anciennes = [m["content"] for m in historique if m["role"] == "user"]
+    if anciennes and len(question.split()) <= 6:
+        return anciennes[-1] + " " + question
+    return question
+
+
+def chercher(texte):
+    """Renvoie les TOP_K morceaux les plus utiles pour ce texte, leurs infos et les temps (en ms)."""
+    debut = time.time()
+    vecteur = ingest.vectoriser(texte)[0]
     t_embedding = time.time()
 
-    # 2) on cherche les morceaux les plus proches dans ChromaDB
+    n = reranking.NB_CANDIDATS if RERANK else TOP_K
     try:
         col = ingest.client_chroma().get_collection(ingest.COLLECTION)
-        res = col.query(query_embeddings=[vecteur], n_results=TOP_K)
+        res = col.query(query_embeddings=[vecteur], n_results=n)
     except Exception as e:
         raise HTTPException(503, f"ChromaDB pas dispo ou vide (lancer ingest.py) : {e}")
-    morceaux = res["documents"][0]
-    infos = res["metadatas"][0]
+    morceaux, infos = res["documents"][0], res["metadatas"][0]
     t_recherche = time.time()
 
-    # 3) on donne les morceaux + la question au LLM
-    extraits = ""
-    for i, (texte, info) in enumerate(zip(morceaux, infos), start=1):
-        extraits += f"[Extrait {i} - {info['titre']} - {info['origine']}]\n{texte}\n\n"
+    if RERANK:
+        morceaux, infos, _ = reranking.reclasser(texte, morceaux, infos, TOP_K)
+    t_reranking = time.time()
 
+    temps = {
+        "embedding_ms": round((t_embedding - debut) * 1000),
+        "recherche_ms": round((t_recherche - t_embedding) * 1000),
+        "reranking_ms": round((t_reranking - t_recherche) * 1000),
+    }
+    return morceaux, infos, temps
+
+
+def demander_llm(modele, messages):
     r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=600, json={
         "model": modele,
         "stream": False,
         "options": {"temperature": 0, "num_ctx": 8192},  # temperature 0 = reponse stable
-        "messages": [
-            {"role": "system", "content": CONSIGNE},
-            {"role": "user", "content": f"Extraits :\n{extraits}Question : {question}"},
-        ],
+        "messages": messages,
     })
     if r.status_code == 404:
-        raise HTTPException(404, f"Modele {modele} pas installe dans Ollama")
+        raise HTTPException(404, f"Modele {modele} pas installe dans Ollama (lancer scripts/pull_models.sh)")
     r.raise_for_status()
-    resultat = r.json()
+    return r.json()
+
+
+def repondre(question, modele=LLM_MODEL, historique=None):
+    """Le coeur du RAG : question -> recherche (+ re-ranking) dans ChromaDB -> reponse du LLM.
+    historique = messages d'avant [{"role": "user"/"assistant", "content": "..."}]."""
+    historique = historique or []
+    debut = time.time()
+
+    # 1) on cherche les morceaux de doc utiles (vecteur bge-m3 puis re-ranking)
+    morceaux, infos, temps = chercher(texte_a_chercher(question, historique))
+    t_recherche = time.time()
+
+    # 2) on donne les morceaux + la conversation + la question au LLM
+    extraits = ""
+    for i, (texte, info) in enumerate(zip(morceaux, infos), start=1):
+        extraits += f"[Extrait {i} - {info['titre']} - {info['origine']}]\n{texte}\n\n"
+
+    messages = []
+    if modele not in MODELES_AVEC_CONSIGNE:
+        messages.append({"role": "system", "content": CONSIGNE})
+    messages += historique[-HISTORIQUE:]
+    messages.append({"role": "user", "content": f"Extraits :\n{extraits}Question : {question}"})
+    resultat = demander_llm(modele, messages)
     fin = time.time()
 
     # Si deux extraits viennent du meme doc, on affiche le lien une seule fois
@@ -96,8 +150,7 @@ def repondre(question, modele=LLM_MODEL):
         "sources": sources,
         "metriques": {
             "modele": modele,
-            "embedding_ms": round((t_embedding - debut) * 1000),
-            "recherche_ms": round((t_recherche - t_embedding) * 1000),
+            **temps,
             "llm_s": round(fin - t_recherche, 1),
             "total_s": round(fin - debut, 1),
             "tokens_reponse": nb_tokens,
@@ -136,23 +189,50 @@ def models():
     return {"object": "list", "data": liste}
 
 
+def lire_conversation(messages):
+    """Separe la derniere question et les messages d'avant (sans les messages systeme)."""
+    conversation = [{"role": m.get("role"), "content": texte_de(m.get("content"))}
+                    for m in messages if m.get("role") in ("user", "assistant")]
+    if not conversation or conversation[-1]["role"] != "user":
+        return "", []
+    historique = conversation[:-1]
+    for m in historique:
+        if m["role"] == "assistant":
+            m["content"] = nettoyer_reponse(m["content"])
+    return conversation[-1]["content"], historique
+
+
+def format_openai(nom, texte, stream):
+    message = {"role": "assistant", "content": texte}
+    # Open WebUI demande souvent la reponse "en flux" (stream) : on envoie tout d'un coup puis [DONE]
+    if stream:
+        def flux():
+            morceau = {"object": "chat.completion.chunk", "model": nom,
+                       "choices": [{"index": 0, "delta": message, "finish_reason": "stop"}]}
+            yield f"data: {json.dumps(morceau, ensure_ascii=False)}\n\n"
+            yield "data: [DONE]\n\n"
+        return StreamingResponse(flux(), media_type="text/event-stream")
+    return {"object": "chat.completion", "model": nom,
+            "choices": [{"index": 0, "message": message, "finish_reason": "stop"}]}
+
+
 @app.post("/v1/chat/completions")
 def chat_completions(body: dict):
     nom = body.get("model", "rag-sirt-llama3.1")
     modele = MODELES_RAG.get(nom, LLM_MODEL)
-
-    # On part de la fin pour trouver la derniere question
-    question = ""
-    for message in reversed(body.get("messages", [])):
-        if message.get("role") == "user":
-            question = message.get("content", "")
-            break
-    if isinstance(question, list):  # Open WebUI envoie parfois une liste de morceaux de texte
-        question = " ".join(p.get("text", "") for p in question)
+    question, historique = lire_conversation(body.get("messages", []))
     if len(question.strip()) < 3:
         raise HTTPException(400, "Question vide")
 
-    res = repondre(question, modele)
+    # Open WebUI pose aussi ses propres questions (titre de la conversation, tags...) :
+    # pas besoin de chercher dans la doc pour ca, on les passe directement au LLM
+    if question.lstrip().startswith("### Task:"):
+        messages = [{"role": "system", "content": "Tu es un assistant utile."},  # remplace la consigne du Modelfile
+                    {"role": "user", "content": question}]
+        texte = demander_llm(modele, messages)["message"]["content"]
+        return format_openai(nom, texte, body.get("stream"))
+
+    res = repondre(question, modele, historique)
 
     # on ajoute les sources et les mesures sous la reponse
     texte = res["reponse"]
@@ -165,17 +245,4 @@ def chat_completions(body: dict):
                 texte += f"- {s['titre']} ({s['origine']})\n"
     m = res["metriques"]
     texte += f"\n<sub>{m['modele']} - {m['total_s']} s - {m['tokens_par_s']} tokens/s</sub>"
-
-    message = {"role": "assistant", "content": texte}
-
-    # Open WebUI demande souvent la reponse "en flux" (stream) : on envoie tout d'un coup puis [DONE]
-    if body.get("stream"):
-        def flux():
-            morceau = {"object": "chat.completion.chunk", "model": nom,
-                       "choices": [{"index": 0, "delta": message, "finish_reason": "stop"}]}
-            yield f"data: {json.dumps(morceau, ensure_ascii=False)}\n\n"
-            yield "data: [DONE]\n\n"
-        return StreamingResponse(flux(), media_type="text/event-stream")
-
-    return {"object": "chat.completion", "model": nom,
-            "choices": [{"index": 0, "message": message, "finish_reason": "stop"}]}
+    return format_openai(nom, texte, body.get("stream"))

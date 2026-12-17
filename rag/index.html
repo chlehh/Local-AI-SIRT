@@ -22,6 +22,7 @@
 <div class="ligne">
   <label>Modèle
     <select id="model">
+      <option value="llama3.1-sirt">llama3.1-sirt (llama3.1:8b + Modelfile)</option>
       <option>llama3.1:8b</option>
       <option>mistral:7b-instruct</option>
       <option>qwen3.5:4b</option>
@@ -57,7 +58,7 @@ $("go").onclick = async () => {
     }
     const m = d.metriques;
     $("metriques").textContent = `${m.modele} - total ${m.total_s} s - LLM ${m.llm_s} s - ` +
-      `${m.tokens_par_s} tokens/s - recherche ${m.recherche_ms} ms - embedding ${m.embedding_ms} ms`;
+      `${m.tokens_par_s} tokens/s - embedding ${m.embedding_ms} ms - recherche ${m.recherche_ms} ms - re-ranking ${m.reranking_ms} ms`;
   } catch (e) { $("reponse").textContent = "Erreur : " + e.message; }
   $("go").disabled = false; $("etat").textContent = "";
 };

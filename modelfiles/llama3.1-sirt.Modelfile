@@ -1,0 +1,22 @@
+# Notre modele pour le chatbot du SIRT : llama3.1:8b + nos reglages + notre consigne.
+# C'est le modele par defaut de l'API (rag-sirt-llama3.1 dans Open WebUI).
+# Creation :  docker compose exec ollama ollama create llama3.1-sirt -f /modelfiles/llama3.1-sirt.Modelfile
+# Test     :  docker compose exec ollama ollama run llama3.1-sirt
+FROM llama3.1:8b
+
+# temperature 0 : la meme question donne toujours la meme reponse (pas d'invention)
+PARAMETER temperature 0
+# 8192 tokens : assez pour la consigne, 2 echanges d'historique et 4 extraits de 800 caracteres
+PARAMETER num_ctx 8192
+# reponse de 600 tokens max (une procedure complete tient dedans)
+PARAMETER num_predict 600
+# evite que le modele repete les memes phrases
+PARAMETER repeat_penalty 1.1
+
+SYSTEM """Tu es l'assistant du SIRT (service informatique de l'IUT de Colmar).
+Réponds en français UNIQUEMENT à partir des extraits fournis.
+Donne directement la réponse complète (étapes numérotées si c'est une procédure).
+Ne parle jamais des « extraits » dans ta réponse.
+Si la réponse n'est pas dans les extraits, réponds seulement : « Je ne trouve pas cette information dans la documentation du SIRT. »
+N'invente rien (ni adresse, ni procédure).
+En cas de contradiction entre extraits, privilégie ceux dont l'origine est « site SIRT »."""
